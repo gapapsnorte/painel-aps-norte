@@ -1,6 +1,6 @@
 """Agrega os dados brutos na hierarquia GSAP -> UBS -> equipe -> profissionais e calcula alertas.
 Entradas: coleta/referencia.json (lotação do RH, com o CNS já embaralhado), dados/brutos/*.json (coleta.py, razao.py,
-regioes.py e usuarios.py) e, opcional, coleta/ivt_apsdf_2024.json (IVT por equipe).
+regioes.py, usuarios.py e coleta_pis.py) e, opcional, coleta/ivt_apsdf_2024.json (IVT por equipe).
 Saída:   site/painel.js e dados/painel.json: só agregados (Região, GSAP, UBS, equipe), SEM nenhum nome de servidor.
          site/nominal.js: tudo o que identifica servidor (lista de profissionais por equipe, alertas com nomes, inconsistências,
          força de trabalho, IVT), CIFRADO com a senha dos gestores (AES-GCM; chave derivada da senha por PBKDF2-SHA256).
@@ -11,7 +11,7 @@ Uso: python montar.py"""
 import base64, gzip, hashlib, json, math, os, re, unicodedata
 from collections import Counter, defaultdict
 import datetime as dt
-from comum import AQUI, RAIZ, OUT as BR, BRT, hoje_brt
+from comum import AQUI, RAIZ, OUT as BR, BRT, hoje_brt, PIS_AGL_7, PIS_OUTRAS
 from familias import FAMILIAS, COD2FAM
 from motivos import NOMES as MOT_NOMES, fam_cid, fam_ciap, SEM_CID
 from sigilo import hc   # CNS -> código embaralhado
@@ -563,6 +563,47 @@ for g in saida_g:
             e["n_prof"] = sum(1 for p in profs if p["ativo"])       # contagem, pública
             if profs: nominal_prof[f"{u['cnes']}|{e['ine'] or 'SEM'}"] = profs
             nomes_todos.update(p["nome"] for p in profs)
+# ---------- PIS coletivas (coleta_pis.py): agregados por unidade e equipe (parte aberta) e quem conduz (só bloco cifrado) ----------
+def bloco_pis():
+    if not (BR / "pis_coletivas.json").exists(): return None, None
+    procs = PIS_AGL_7 + PIS_OUTRAS; ip = {n: i for i, (n, _) in enumerate(procs)}
+    onde = defaultdict(list)     # CNS embaralhado -> [INE ou "UBS:cnes"]
+    for chave, lista in lot_ref.items():
+        for x in lista:
+            if x["cns"]: onde[x["cns"]].append(chave)
+    cnes_de = lambda c: c[4:] if c.startswith("UBS:") else eq_ref.get(c, {}).get("cnes")
+    nome_eq = lambda i: eq_ref.get(i, {}).get("nome", i)
+    def equipe_provavel(cns, cnes):   # registro sem equipe: mesma regra do cruzar_pis.py -> (situação, INE provável, candidatas)
+        achados = onde.get(cns, [])
+        if not achados: return f"Não consta na lotação de {RH_ROT}", "", ""
+        mesma = [c for c in achados if cnes_de(c) == cnes]
+        ines = sorted({c for c in mesma if not c.startswith("UBS:")})
+        if not mesma: return "Lotado em outra unidade", "", "; ".join(sorted({titulo(ubs_ref.get(cnes_de(c), {}).get("nome_rh") or "?") for c in achados}))
+        if not ines: return "Lotado nesta unidade, sem equipe na lotação", "", ""
+        if len(ines) == 1: return "Equipe provável (única na UBS)", ines[0], ""
+        esf = [i for i in ines if eq_ref.get(i, {}).get("tipo") == "eSF"]
+        if len(esf) == 1: return "Equipe provável (eSF entre várias)", esf[0], "; ".join(map(nome_eq, ines))
+        return "Ambígua (mais de uma equipe)", "", "; ".join(map(nome_eq, ines))
+    agg, nom, fora = defaultdict(lambda: [0, 0]), defaultdict(lambda: [0, 0]), {}
+    for l in L("pis_coletivas"):
+        i, p = IX.get(l["compt"]), ip.get(l["proc"])
+        if i is None or p is None: continue
+        cnes, ine, cns = str(l["cnes"]).zfill(7), ine10(l["ine"]), hc(l.get("cns"))
+        if cnes not in APS: fora[cnes] = l.get("ubs") or cnes
+        n, q = l["n"] or 0, l["participantes"] or 0
+        a = agg[(cnes, ine, p, i)]; a[0] += n; a[1] += q
+        chave_p = cns or norm_nome(l.get("nome"))
+        if chave_p:
+            chave = (pid(chave_p), cnes, ine, titulo(l["nome"]), titulo(l["cat"]) or "Não informado", p, i) + (("", "", "") if ine else equipe_provavel(cns, cnes))
+            a = nom[chave]; a[0] += n; a[1] += q
+    aberto = {"procs": [[n, r, i < len(PIS_AGL_7)] for i, (n, r) in enumerate(procs)],
+              "linhas": [[*k, *v] for k, v in sorted(agg.items())],                       # [cnes, ine, prática, mês, atividades, participações]
+              "eqs": sorted([ine, e["cnes"], e["tipo"]] for ine, e in eq_ref.items() if e["cnes"] in APS),   # denominador do Indicador 003
+              "fora": fora}
+    # [id, cnes, ine, nome, categoria, prática, mês, atividades, participações, situação, INE provável, candidatas]
+    return aberto, [[*k[:7], *v, *k[7:]] for k, v in sorted(nom.items())]
+PIS, PIS_NOM = bloco_pis()
+
 GERADO = dt.datetime.now(BRT).replace(tzinfo=None).isoformat(timespec="minutes")   # sempre hora de Brasília
 if EM_CI:
     _h = AQUI.parent / "historico_consolidacao.csv"
@@ -571,7 +612,8 @@ if EM_CI:
         if _h.stat().st_size == 0: _fh.write("gerado_em,mes,atendimentos_regiao\n")
         for _i in range(max(NM - 3, 0), NM): _fh.write(f"{GERADO},{MESES[_i]},{_at[_i]}\n")
 ivt_nominal = {"eq": ivt_eq, "ubs": ivt_ubs, "sem": IVT_SEM, "fonte": "IVT-APSDF 2024 (Nota Técnica 5/2024 SES/SAIS/COAPS)"} if IVT else None
-nominal = {"gerado": GERADO, "prof": nominal_prof, "alertas": alertas_nominais, "incons": incons, "ft": FT, "ivt": ivt_nominal}
+nominal = {"gerado": GERADO, "prof": nominal_prof, "alertas": alertas_nominais, "incons": incons, "ft": FT, "ivt": ivt_nominal, "pis": PIS_NOM}
+nomes_todos.update(x[3] for x in PIS_NOM or ())
 if any("mat" in p or "cns" in p for l in nominal_prof.values() for p in l):
     raise SystemExit("TRAVA: matrícula ou CNS no bloco dos gestores. Esses campos não fazem parte do painel. Nada foi gravado.")
 
@@ -580,7 +622,7 @@ painel = {
     "mes_parcial": MES_PARCIAL if MESES[-1] == MES_PARCIAL else None,
     "fonte": f"InfoSaúde-DF · Sala de Situação · Atenção Primária (SES-DF); lotação: RH APS Norte {RH_ROT}", "rh_rot": RH_ROT,
     "indicadores": {k: {"nome": v[0].strip(), "sub": v[0].startswith(" "), "unidade": v[1], "nivel": v[2], "grp": GRP[k]} for k, v in IND.items()},
-    "regiao": regiao, "tipo_ubs": {"cortes": [C1, C2], "rot": PORTE_ROT, "comp": CAD_COMP, "n": len(_cads)}, "razao": RAZAO, "regioes": REGIOES, "usuarios": USUARIOS, "gsaps": saida_g, "alertas": alertas, "restrito": bool(SENHA),
+    "regiao": regiao, "tipo_ubs": {"cortes": [C1, C2], "rot": PORTE_ROT, "comp": CAD_COMP, "n": len(_cads)}, "razao": RAZAO, "regioes": REGIOES, "usuarios": USUARIOS, "pis": PIS, "gsaps": saida_g, "alertas": alertas, "restrito": bool(SENHA),
     "fora_da_aps": {k: v for k, v in sorted(fora_aps.items(), key=lambda t: -sum(t[1]))[:12]},
 }
 publico = json.dumps(painel, ensure_ascii=False, separators=(",", ":"))
@@ -628,6 +670,8 @@ print("zona (UBS):", dict(Counter(u["zona"] for u in _ubs_l)),
 print("IVT: eSF casadas", len(ivt_eq), "de", len(IVT), "no arquivo; INE do arquivo sem eSF na lotação atual:", len(IVT_FORA),
       "| eSF sem IVT:", sum(v["sem"] for v in ivt_ubs.values()), "| por faixa (equipes):", dict(Counter(v[1] for v in ivt_eq.values())),
       "| UBS por faixa mais frequente:", dict(Counter(v["faixa"] or ("empate" if v["empate"] else "sem IVT") for v in ivt_ubs.values())))
+if PIS: print("PIS: linhas agregadas", len(PIS["linhas"]), "| atividades em 12 meses:", sum(x[4] for x in PIS["linhas"] if IU - 11 <= x[3] <= IU), "| unidades fora das UBS:", len(PIS["fora"]))
+else: print("AVISO: dados/brutos/pis_coletivas.json ausente (rode coleta_pis.py): o painel saiu sem a aba PIS.")
 print("bloco nominal:", f"cifrado em site/nominal.js ({round(_nom_js.stat().st_size / 1e6, 2)} MB)" if SENHA else "NÃO gerado (sem senha)")
 print("tamanho:", round((RAIZ / "dados" / "painel.json").stat().st_size / 1e6, 2), "MB")
 if any(SEM_IDENTIFICACAO.values()):

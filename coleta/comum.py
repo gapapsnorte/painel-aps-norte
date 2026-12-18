@@ -14,6 +14,15 @@ BRT = dt.timezone(dt.timedelta(hours=-3))      # Brasília (sem horário de ver�
 URL = {i["titulo"]: i["url"] for i in json.load(open(AQUI / "paineis_aps.json", encoding="utf-8"))}
 
 
+# PIS coletivas (coleta_pis.py e montar.py): o InfoSaúde traz o NOME do procedimento SIGTAP, não o código. (nome na fonte, rótulo na página)
+PIS_AGL_7 = [("PRATICAS CORPORAIS EM MEDICINA TRADICIONAL CHINESA", "Práticas corporais da Medicina Tradicional Chinesa"), ("TERAPIA COMUNITÁRIA", "Terapia comunitária"),
+             ("YOGA", "Yoga"), ("OFICINA DE MASSAGEM/ AUTO-MASSAGEM", "Oficina de massagem/automassagem"), ("SESSÃO DE ARTETERAPIA", "Arteterapia"),
+             ("SESSÃO DE MEDITAÇÃO", "Meditação"), ("SESSÃO DE MUSICOTERAPIA", "Musicoterapia")]     # as 7 modalidades do Indicador 003 do AGL
+PIS_OUTRAS = [("SESSÃO DE DANÇA CIRCULAR", "Dança circular"), ("ATIVIDADE COLETIVA DE AYURVEDA", "Ayurveda"), ("OFICINA COLETIVA DE SHANTALA", "Shantala"),
+              ("SESSÃO DE BIODANÇA", "Biodança"), ("SESSÃO DE BIOENERGÉTICA", "Bioenergética"), ("SESSÃO DE ANTROPOSOFIA APLICADA À SAÚDE", "Antroposofia aplicada à saúde"),
+              ("SESSÃO DE CONSTELAÇÃO FAMILIAR", "Constelação familiar"), ("SESSÃO DE TERMALISMO", "Termalismo")]
+
+
 def hoje_brt():
     """Data de hoje em Brasília: o mês corrente não pode virar o seguinte às 21h só porque o relógio do GitHub é UTC."""
     return dt.datetime.now(BRT).date()

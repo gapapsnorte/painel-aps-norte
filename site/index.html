@@ -344,8 +344,18 @@ footer p{margin:10px 0 0}
 table.eq tr.det>td{background:var(--bg);text-align:left;padding:10px 12px}
 .tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
 .tres .grande{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
-#vista-p button.lk,#vista-i button.lk,#vista-f button.lk{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
-#vista-p button.lk:hover,#vista-i button.lk:hover,#vista-f button.lk:hover{text-decoration:underline}
+#vista-p button.lk,#vista-i button.lk,#vista-f button.lk,#vista-pis button.lk{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+#vista-p button.lk:hover,#vista-i button.lk:hover,#vista-f button.lk:hover,#vista-pis button.lk:hover{text-decoration:underline}
+/* aba PIS */
+#vista-pis h3{font-size:13px;margin:10px 0 4px}
+#vista-pis td.m,#vista-pis th.m{text-align:center;padding:4px 3px}
+#vista-pis td.m b{color:var(--out)}
+#vista-pis td.m i{font-style:normal;color:var(--muted)}
+#vista-pis td.l{min-width:150px}
+#vista-pis tr.dest td{font-weight:600;background:var(--bg)}
+#vista-pis .ctl label{max-width:100%;min-width:0}
+#vista-pis .ctl select{min-width:0}
+#vista-pis details>summary{cursor:pointer;color:var(--accent);margin:8px 0}
 #vista-p .bar-r{display:inline-block;width:64px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle;overflow:hidden;margin-left:4px}
 #vista-p .bar-r i{display:block;height:100%;background:var(--accent)}
 #sub-perfil button,#vista-i .ctl button,#vista-f .ctl button{font:inherit;font-size:.88rem;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--txt);cursor:pointer}
@@ -432,7 +442,7 @@ tr.sel-linha>td{background:var(--faixa)}
 
 <div class="pagina">
   <nav class="abas" role="tablist" aria-label="Seção">
-    <button role="tab" id="aba-h" aria-selected="true">Visão geral</button><button role="tab" id="aba-m" aria-selected="false">Mapa de calor</button><button role="tab" id="aba-p" aria-selected="false">Perfil dos atendimentos</button><button role="tab" id="aba-i" aria-selected="false" title="Problemas de código e de vínculo: acesso dos gestores (pede a senha)">Inconsistências <span class="cad-ico" aria-hidden="true">🔒</span></button><button role="tab" id="aba-f" aria-selected="false" title="Lotação por categoria, produção em 12 meses, vínculo e carga horária: acesso dos gestores (pede a senha)">Força de trabalho <span class="cad-ico" aria-hidden="true">🔒</span></button>
+    <button role="tab" id="aba-h" aria-selected="true">Visão geral</button><button role="tab" id="aba-m" aria-selected="false">Mapa de calor</button><button role="tab" id="aba-p" aria-selected="false">Perfil dos atendimentos</button><button role="tab" id="aba-pis" aria-selected="false" title="Práticas integrativas em saúde: atividades coletivas e Indicador 003 do AGL">PIS</button><button role="tab" id="aba-i" aria-selected="false" title="Problemas de código e de vínculo: acesso dos gestores (pede a senha)">Inconsistências <span class="cad-ico" aria-hidden="true">🔒</span></button><button role="tab" id="aba-f" aria-selected="false" title="Lotação por categoria, produção em 12 meses, vínculo e carga horária: acesso dos gestores (pede a senha)">Força de trabalho <span class="cad-ico" aria-hidden="true">🔒</span></button>
   </nav>
 </div>
 
@@ -532,6 +542,19 @@ tr.sel-linha>td{background:var(--faixa)}
     <div class="rolagem" id="f-corpo"></div>
     <p class="nota" id="f-rod"></p>
   </div>
+  <div id="vista-pis" hidden>
+    <p class="nota" id="pis-nota"></p>
+    <div class="cartoes" id="pis-cartoes"></div>
+    <div class="painel-graf"><h2 id="pis-tit-ativ"></h2><div id="pis-ativ"></div></div>
+    <div class="painel-graf"><h2 id="pis-tit-part"></h2><div id="pis-part"></div><p class="nota">Participações somadas das atividades, não pessoas diferentes. O seletor Período muda só os gráficos; cartões e tabelas usam 12 meses.</p></div>
+    <div class="painel-graf"><h2>Indicador 003 do AGL 2025-2026: equipes que ofertam PIS coletiva por mês</h2>
+      <p class="nota" id="pis-regra"></p>
+      <div class="ctl"><label>Equipes no denominador <select id="pis-tipo"><option value="">Todas (eSF, eSB, eMulti e eCR)</option><option value="eSF">Só eSF</option></select></label></div>
+      <div id="pis-graf-ind"></div><div id="pis-ind"></div></div>
+    <div class="painel-graf"><h2 id="pis-tit-prat"></h2><div class="rolagem" id="pis-prat"></div></div>
+    <div class="painel-graf"><h2 id="pis-tit-vol"></h2><div class="rolagem" id="pis-vol"></div></div>
+    <div class="painel-graf"><h2>Quem conduz as atividades (12 meses)</h2><div id="pis-quem"></div></div>
+  </div>
   <div id="vista-m" class="mapa" hidden>
     <p class="nota">Cada linha é uma equipe e cada coluna um mês. A cor compara o mês com a <b>média da própria equipe</b> nos 12 meses anteriores ao último mês completo (não muda com o período escolhido, que só define quantos meses aparecem). Quanto mais escuro o vermelho, mais abaixo da média. As etiquetas de alerta seguem usando a mediana desses mesmos 12 meses, que um mês atípico não desloca. Clique no nome para abrir a equipe.</p>
     <div class="barra-mapa" style="display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0">
@@ -576,6 +599,7 @@ tr.sel-linha>td{background:var(--faixa)}
       <li><b>Procedimentos</b> são agrupados em famílias por código SIGTAP (rastreio do colo do útero, testes rápidos, DIU, implante contraceptivo, pé diabético, pressão arterial, peso e altura, curativos etc.). Um procedimento só aparece se foi <i>registrado</i> como tal no PEC; acolhimento e escuta inicial, por exemplo, quase sempre entram como tipo de atendimento, não como procedimento.</li>
       <li><b>Motivos de consulta</b> usam o CID-10 registrado no atendimento, agrupado em linhas de cuidado; quando o registro não tem CID, vale o <b>CIAP-2</b>, agrupado nas mesmas linhas (as duas listas estão em <code>coleta/motivos.py</code>). Um atendimento pode ter mais de um código. Cerca de 4 em cada 10 registros não têm CID, mas a maior parte deles tem CIAP: a linha "Sem CID nem CIAP registrado" mostra só os que não têm nenhum dos dois. Leia como perfil, não como contagem exata de atendimentos.</li>
       <li><b>Alertas</b> são etiquetas nas equipes e UBS (nenhum atendimento, bem abaixo do habitual, queda sobre o ano anterior, sem médico, ACS sem visita, sem registro de procedimento); o filtro Mostrar lista só quem tem o sinal. Dentro de cada GSAP e UBS, a faixa <b>contra a Região</b> põe cada equipe como um ponto contra as demais: estar entre as mais baixas não prova desempenho inadequado, porque população, território e composição da equipe diferem. <b>Perfil dos atendimentos</b> descreve o atendimento realizado (tipo, quem atendeu, pessoas atendidas e consultas por mil); não mede espera nem demanda não atendida. <b>Inconsistências</b> (área dos gestores) lista problemas de código e de vínculo.</li>
+      <li><b>PIS</b> (práticas integrativas): só atividades coletivas registradas por procedimento. Unidade fora das UBS (CERPIS) e registro sem equipe são contados à parte. O Indicador 003 do AGL aqui mostra meses com registro por equipe; não é a apuração oficial.</li>
       <li>Cobertura da APS, Previne Brasil/ISF e Bolsa Família estão parados no InfoSaúde (abr/2025, 2024 e 2025-2) e por isso não entram.</li>
     </ul>
   </details><p id="rodape"></p></div></footer>
@@ -1331,6 +1355,127 @@ function renderPerfil() {
   $("#p-rod").innerHTML = `Todas as medidas são de 12 meses, para não misturar um mês com um ano. “Por mil cadastrados” usa o cadastro de ${RZ ? mesRot(RZ.cad_comp) : "data não informada"}, parado desde então: comparação exploratória. Pessoa atendida por duas equipes conta em cada uma, mas uma vez só na UBS, na GSAP e na Região. Atendimentos sem equipe vinculada entram na UBS, não nas equipes.`;
 }
 
+/* ---------- PIS: práticas integrativas coletivas ----------
+   P.pis.linhas = [cnes, ine ("" = sem equipe), prática, mês, atividades, participações]: só agregados. Quem conduz vem de NOM.pis (cifrado).
+   Unidade fora das UBS (CERPIS etc.) é contada à parte: não entra nos totais da Região. */
+const PS = P.pis || null;
+if (!PS) $("#aba-pis").hidden = true;
+const PIS_UBS = new Map(); P.gsaps.forEach(g => g.ubs.forEach(u => PIS_UBS.set(u.cnes, { g, u })));
+const PIS_L = PS ? PS.linhas.filter(r => r[3] <= IU) : [];
+const PIS_7 = new Set(PS ? PS.procs.map((p, i) => (p[2] ? i : -1)).filter(i => i >= 0) : []);
+const PIS_M12 = MESES.map((_, i) => i).slice(-12), PIS_INI = PIS_M12[0];
+const pisSerie = (L, col = 4) => { const s = MESES.map(() => 0); L.forEach(r => s[r[3]] += r[col]); return s; };
+const pisSoma = (L, col = 4) => L.reduce((t, r) => t + (r[3] >= PIS_INI ? r[col] : 0), 0);
+const pisPct = (n, d) => (d ? Math.round(n / d * 100) + "%" : "–");
+const pisJanela = () => `${mesRot(MESES[PIS_INI])} a ${mesRot(MESES[IU])}`;
+function pisNo() {   // unidade escolhida na barra do topo
+  const g = gSel(), u = uSel(), e = eSel();
+  if (e) return { nivel: "e", g, u, e, nome: `${e.nome} (${u.nome})`, f: (cnes, ine) => cnes === u.cnes && ine === (e.ine || "") };
+  if (u) return { nivel: "u", g, u, nome: u.nome, f: cnes => cnes === u.cnes };
+  if (g) { const s = new Set(g.ubs.map(x => x.cnes)); return { nivel: "g", g, nome: g.nome, f: cnes => s.has(cnes) }; }
+  return { nivel: "r", nome: "Região Norte", f: cnes => PIS_UBS.has(cnes) };
+}
+function pisEquipes(no) {   // denominador do Indicador 003 (equipes da lotação nas UBS da unidade) com as atividades das 7 modalidades por mês, pelo INE
+  const tipo = $("#pis-tipo").value, porIne = new Map(), zeros = () => ({ s: MESES.map(() => 0), det: MESES.map(() => ({})) });
+  PIS_L.forEach(r => { if (!r[1] || !PIS_7.has(r[2])) return; let x = porIne.get(r[1]); if (!x) porIne.set(r[1], x = zeros()); x.s[r[3]] += r[4]; x.det[r[3]][r[2]] = (x.det[r[3]][r[2]] || 0) + r[4]; });
+  const dentro = (ine, cnes) => no.nivel === "r" || (no.nivel === "g" ? PIS_UBS.get(cnes).g === no.g : cnes === no.u.cnes && (no.nivel === "u" || ine === no.e.ine));
+  return PS.eqs.filter(([ine, cnes, t]) => PIS_UBS.has(cnes) && (!tipo || t === tipo) && dentro(ine, cnes)).map(([ine, cnes, t]) => {
+    const { g, u } = PIS_UBS.get(cnes), e = u.equipes.find(x => x.ine === ine), nome = e ? e.nome : "INE " + ine;
+    return { ine, cnes, tipo: t, g, u, nome, cam: `${g.nome} › ${u.nome} › ${nome}`, ...(porIne.get(ine) || zeros()) };
+  });
+}
+const pisComRegistro = (eqs, i) => eqs.filter(x => x.s[i] > 0).length;
+const pisBotao = (cam, nome) => `<button class="lk" data-c="${esc(cam)}">${esc(nome)}</button>`;
+const pisCabMeses = () => PIS_M12.map(i => `<th class="m">${mesRot(MESES[i])}</th>`).join("");
+function pisTabEquipes(eqs, comUbs) {
+  if (!eqs.length) return "<p class='nota'>Nenhuma equipe deste tipo na lotação desta unidade.</p>";
+  const ord = [...eqs].sort((a, b) => a.u.nome.localeCompare(b.u.nome, "pt-BR", { numeric: true }) || a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }));
+  const celula = (x, i) => `<td class="m" data-v="${x.s[i]}" title="${esc(mesRot(MESES[i]) + (x.s[i] ? Object.entries(x.det[i]).map(([p, n]) => `\n${PS.procs[p][1]}: ${n}`).join("") : ": sem registro das 7 modalidades"))}">${x.s[i] ? "<b>●</b>" : "<i>–</i>"}</td>`;
+  return `<div class="rolagem"><table class="eq"><thead><tr><th class="l">Equipe</th>${comUbs ? '<th class="l">UBS</th>' : ""}<th class="l">Tipo</th>${pisCabMeses()}<th>Meses com registro (de ${PIS_M12.length})</th></tr></thead><tbody>${ord.map(x =>
+    `<tr data-ine="${esc(x.ine)}"><td class="l">${pisBotao(x.cam, x.nome)}</td>${comUbs ? `<td class="l">${esc(x.u.nome)}</td>` : ""}<td class="l">${esc(x.tipo)}</td>${PIS_M12.map(i => celula(x, i)).join("")}<td>${PIS_M12.filter(i => x.s[i] > 0).length}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function pisTabUnidades(no, eqs) {   // Região: uma linha por GSAP; GSAP: uma por UBS
+  const filhos = no.nivel === "r" ? P.gsaps.map(g => ({ nome: g.nome, cam: g.nome, eqs: eqs.filter(x => x.g === g) })) : no.g.ubs.map(u => ({ nome: u.nome, cam: `${no.g.nome} › ${u.nome}`, eqs: eqs.filter(x => x.u === u) }));
+  const lin = (f, cls) => `<tr class="${cls || ""}"><td class="l">${f.cam ? pisBotao(f.cam, f.nome) : esc(f.nome)}</td><td>${f.eqs.length}</td>${PIS_M12.map(i => { const n = pisComRegistro(f.eqs, i); return `<td class="m" data-v="${n}" title="${esc(`${f.nome}\n${mesRot(MESES[i])}: ${n} de ${f.eqs.length} equipes (${pisPct(n, f.eqs.length)})`)}">${f.eqs.length ? n : "–"}</td>`; }).join("")}<td>${pisPct(pisComRegistro(f.eqs, IU), f.eqs.length)}</td></tr>`;
+  return `<h3>Número de equipes com registro em cada mês</h3><div class="rolagem"><table class="eq"><thead><tr><th class="l">${no.nivel === "r" ? "GSAP" : "UBS"}</th><th>Equipes</th>${pisCabMeses()}<th>% em ${mesRot(MESES[IU])}</th></tr></thead><tbody>${lin({ nome: no.nome, eqs }, "dest")}${filhos.filter(f => f.eqs.length).map(f => lin(f)).join("")}</tbody></table></div><details><summary>Ver equipe por equipe (${eqs.length})</summary>${pisTabEquipes(eqs, true)}</details>`;
+}
+function pisTabPraticas(L, fora) {
+  const lin = (p, i) => { const l = L.filter(r => r[2] === i && r[3] >= PIS_INI && r[4] > 0); return `<tr data-p="${i}"><td class="l">${esc(p[1])}</td><td>${fmt(pisSoma(l))}</td><td>${fmt(pisSoma(l, 5))}</td><td>${fmt(l.reduce((t, r) => t + (r[3] === IU ? r[4] : 0), 0))}</td><td>${new Set(l.map(r => r[3])).size}</td><td>${new Set(l.map(r => r[0])).size}</td>${fora ? `<td>${fmt(pisSoma(fora.filter(r => r[2] === i)))}</td>` : ""}</tr>`; };
+  const grupo = (rot, agl) => `<tr class="grp"><td class="l" colspan="${fora ? 7 : 6}">${rot}</td></tr>` + PS.procs.map((p, i) => (p[2] === agl ? lin(p, i) : "")).join("");
+  return `<table class="eq"><thead><tr><th class="l">Prática (procedimento registrado)</th><th>Atividades</th><th>Participações</th><th>Atividades em ${mesRot(MESES[IU])}</th><th>Meses com registro</th><th>Unidades com registro</th>${fora ? "<th>Fora das UBS (atividades, à parte)</th>" : ""}</tr></thead><tbody>${grupo("As 7 modalidades que contam no Indicador 003", true)}${grupo("Demais práticas (não contam no Indicador 003)", false)}</tbody></table>`;
+}
+function pisTabVolume(no) {
+  const de = f => PIS_L.filter(r => f(r[0], r[1]));
+  const lin = (nome, L, o = {}) => `<tr class="${o.cls || ""}"><td class="l">${o.cam ? pisBotao(o.cam, nome) : esc(nome)}</td><td>${fmt(pisSoma(L))}</td><td>${fmt(pisSoma(L, 5))}</td><td>${fmt(pisSoma(L.filter(r => PIS_7.has(r[2]))))}</td><td>${fmt(pisSoma(L.filter(r => !r[1])))}</td><td>${fmt(L.reduce((t, r) => t + (r[3] === IU ? r[4] : 0), 0))}</td></tr>`;
+  let corpo, rot;
+  if (no.nivel === "r") {
+    rot = "GSAP"; const fora = Object.entries(PS.fora).map(([c, n]) => [n, de(x => x === c)]).filter(([, l]) => pisSoma(l));
+    corpo = lin("Região Norte (UBS)", de(no.f), { cls: "dest" }) + P.gsaps.map(g => { const s = new Set(g.ubs.map(u => u.cnes)); return lin(g.nome, de(c => s.has(c)), { cam: g.nome }); }).join("") +
+      (fora.length ? `<tr class="grp"><td class="l" colspan="6">Fora das UBS (contado à parte, não entra no total da Região)</td></tr>` + fora.map(([n, l]) => lin(n, l)).join("") : "");
+  } else if (no.nivel === "g") {
+    rot = "UBS"; corpo = lin(no.g.nome, de(no.f), { cls: "dest" }) + no.g.ubs.map(u => lin(u.nome, de(c => c === u.cnes), { cam: `${no.g.nome} › ${u.nome}` })).join("");
+  } else {
+    rot = "Equipe"; const u = no.u, daUbs = de(c => c === u.cnes), conhecidas = new Set(u.equipes.map(e => e.ine).filter(Boolean));
+    const filhas = u.equipes.filter(e => e.ine).map(e => lin(e.nome, daUbs.filter(r => r[1] === e.ine), { cam: `${no.g.nome} › ${u.nome} › ${e.nome}`, cls: no.e === e ? "sel-linha" : "" }));
+    [...new Set(daUbs.map(r => r[1]).filter(i => i && !conhecidas.has(i)))].forEach(i => filhas.push(lin("INE " + i, daUbs.filter(r => r[1] === i))));
+    corpo = lin(u.nome, daUbs, { cls: "dest" }) + filhas.join("") + lin("Sem equipe vinculada", daUbs.filter(r => !r[1]), { cls: no.e && !no.e.ine ? "sel-linha" : "" });
+  }
+  return `<table class="eq"><thead><tr><th class="l">${rot}</th><th>Atividades</th><th>Participações</th><th>Das 7 modalidades</th><th>Sem equipe no registro</th><th>Atividades em ${mesRot(MESES[IU])}</th></tr></thead><tbody>${corpo}</tbody></table><p class="nota">“Sem equipe no registro” (sem INE no InfoSaúde) é contado aqui e não é atribuído a nenhuma equipe.</p>`;
+}
+function pisQuem(no) {   // só com a senha: NOM.pis = [id, cnes, ine, nome, categoria, prática, mês, atividades, participações, situação, INE provável, candidatas]
+  if (!NOM.aberto) return `<p class="nota restrito-nota">Os nomes de quem conduz as atividades e a equipe provável dos registros sem equipe são de acesso dos gestores.${P.restrito ? ' <button type="button" class="lk-entrar">Entrar</button>' : " Esta versão do painel foi gerada sem essa parte."}</p>`;
+  const todas = P.gsaps.flatMap(g => g.ubs.flatMap(u => u.equipes));
+  const nomeEq = (cnes, ine) => { const x = PIS_UBS.get(cnes), e = (x && x.u.equipes.find(y => y.ine === ine)) || todas.find(y => y.ine === ine); return e ? e.nome : "INE " + ine; };
+  const m = new Map();
+  (NOM.pis || []).forEach(([id, cnes, ine, nome, cat, p, mes, n, part, sit, prov, cand]) => {
+    if (mes < PIS_INI || mes > IU) return;
+    if (no.nivel === "e" ? !(cnes === no.u.cnes && (ine === (no.e.ine || "") || (!ine && no.e.ine && prov === no.e.ine))) : no.nivel !== "r" && !no.f(cnes)) return;
+    const k = id + "|" + cnes; let x = m.get(k);
+    if (!x) m.set(k, x = { id, cnes, nome, cat, n: 0, sem: 0, procs: {}, eqs: new Set(), prov: new Set(), sit: new Set() });
+    x.n += n; x.procs[p] = (x.procs[p] || 0) + n;
+    if (ine) x.eqs.add(nomeEq(cnes, ine));
+    else { x.sem += n; x.sit.add(sit + (cand ? ` (${cand})` : "")); if (prov) x.prov.add(nomeEq(cnes, prov) + " (provável)"); else if (sit.startsWith("Ambígua")) x.prov.add("ambígua"); }
+  });
+  if (!m.size) return "<p class='nota'>Nenhuma atividade de PIS registrada nesta unidade nos 12 meses.</p>";
+  const unid = c => (PIS_UBS.has(c) ? PIS_UBS.get(c).u.nome : PS.fora[c] || c), junta = s => [...s].join("; ") || "–";
+  return `<p class="nota">Profissional que consta no registro, um por linha e por unidade (${fmt(m.size)} linhas). A equipe provável é uma <b>hipótese pela lotação</b> da planilha de RH de ${esc(RH)}, para conferir o vínculo no CNES e no PEC; não altera nenhum número do painel.</p><div class="rolagem"><table class="eq"><thead><tr><th class="l">Profissional</th><th class="l">Categoria</th><th class="l">Unidade</th><th class="l">Práticas (atividades)</th><th>Atividades</th><th class="l">Equipe no registro</th><th>Sem equipe no registro</th><th class="l">Equipe provável</th><th class="l">Situação na lotação (registros sem equipe)</th></tr></thead><tbody>${[...m.values()].sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, "pt-BR")).map(x =>
+    `<tr><td class="l">${pessoas.has(x.id) ? `<button type="button" class="pess" data-pid="${esc(x.id)}">${esc(x.nome)}</button>` : esc(x.nome)}</td><td class="l">${esc(x.cat)}</td><td class="l">${esc(unid(x.cnes))}</td><td class="l">${esc(Object.entries(x.procs).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${PS.procs[p][1]} (${n})`).join("; "))}</td><td>${fmt(x.n)}</td><td class="l">${esc(junta(x.eqs))}</td><td>${fmt(x.sem)}</td><td class="l">${esc(junta(x.prov))}</td><td class="l">${esc(junta(x.sit))}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderPis() {
+  if (!PS) return;
+  const no = pisNo(), L = PIS_L.filter(r => no.f(r[0], r[1])), fora = no.nivel === "r" ? PIS_L.filter(r => !PIS_UBS.has(r[0])) : null;
+  const eqs = pisEquipes(no), com = pisComRegistro(eqs, IU), tot = pisSoma(L), sem = pisSoma(L.filter(r => !r[1])), nomesFora = Object.values(PS.fora).join(", ");
+  const semDen = no.nivel === "e" && !eqs.length;
+  $("#pis-nota").innerHTML = `Práticas Integrativas em Saúde (PIS) registradas como <b>atividade coletiva</b> no e-SUS, lidas do InfoSaúde; atendimento individual não entra. Unidade: <b>${esc(no.nome)}</b> (escolha na barra do topo). Último mês fechado: <b>${mesRot(MESES[IU])}</b>. Zero pode ser falta de registro, não de oferta.`;
+  const cartao = (id, v, rot) => `<div id="${id}"><b>${v}</b><span>${rot}</span></div>`;
+  $("#pis-cartoes").innerHTML = cartao("pis-c-ativ", fmt(tot), `atividades coletivas, ${pisJanela()} (${fmt(pisSerie(L)[IU])} em ${mesRot(MESES[IU])})`) +
+    cartao("pis-c-part", fmt(pisSoma(L, 5)), `participações, ${pisJanela()} (${fmt(pisSerie(L, 5)[IU])} em ${mesRot(MESES[IU])})`) +
+    cartao("pis-c-eq", semDen ? "–" : pisPct(com, eqs.length), semDen ? "fora do denominador do Indicador 003" : `das equipes com registro em ${mesRot(MESES[IU])} (${com} de ${eqs.length})`) +
+    cartao("pis-c-sem", fmt(sem), `atividades sem equipe no registro em 12 meses (${pisPct(sem, tot)})`) +
+    (fora && nomesFora ? cartao("pis-c-fora", fmt(pisSoma(fora)), `atividades fora das UBS em 12 meses (${esc(nomesFora)}), à parte`) : "");
+  $("#pis-tit-ativ").textContent = `Atividades coletivas de PIS por mês – ${no.nome}`;
+  $("#pis-tit-part").textContent = `Participações por mês – ${no.nome}`;
+  const graf = col => {
+    const d = [{ s: pisSerie(L, col), cor: "var(--accent)", rot: no.nivel === "r" ? "UBS da Região" : no.nome, larg: 2 }];
+    if (fora && fora.length) d.push({ s: pisSerie(fora, col), cor: "var(--s4)", rot: `Fora das UBS (${nomesFora}), à parte`, larg: 2 });
+    return linhas(d, 1100, 170);
+  };
+  $("#pis-ativ").innerHTML = graf(4); $("#pis-part").innerHTML = graf(5);
+  const tipos = ["eSF", "eSB", "eMulti", "eCR"].map(t => [t, eqs.filter(x => x.tipo === t).length]).filter(x => x[1]);
+  $("#pis-regra").innerHTML = `Meta: <b>30% das equipes até dez/2025 e 60% até dez/2026</b>, com acréscimo de 10% por quadrimestre (Caderno AGL biênio 2025-2026, COAPS, p. 9-10). <b>Critério desta tela:</b> a equipe tem registro no mês quando há pelo menos 1 atividade coletiva de uma das 7 modalidades com o INE dela. O painel <b>não decide se a equipe “cumpriu” o quadrimestre</b>: mostra os meses com registro. <b>Denominador:</b> equipes da planilha de RH de ${esc(RH)} lotadas nas UBS da unidade${tipos.length ? ` (${tipos.map(([t, n]) => `${n} ${t}`).join(", ")})` : ""}. Não é a apuração oficial do AGL.`;
+  if (no.nivel === "e") { $("#pis-graf-ind").innerHTML = ""; $("#pis-ind").innerHTML = eqs.length ? pisTabEquipes(eqs) : "<p class='nota'>Esta linha não entra no denominador (sem equipe, fora da lotação ou de outro tipo).</p>"; }
+  else {
+    const pct = MESES.map((_, i) => (eqs.length ? pisComRegistro(eqs, i) / eqs.length * 100 : null));
+    $("#pis-graf-ind").innerHTML = eqs.length ? linhas([{ s: pct, cor: "var(--accent)", rot: "% de equipes com registro no mês", larg: 2 }, { s: MESES.map(() => 30), cor: "var(--muted)", rot: "Meta de dez/2025 (30%)", dash: true }, { s: MESES.map(() => 60), cor: "var(--s5)", rot: "Meta de dez/2026 (60%)", dash: true }], 1100, 180, v => Math.round(v) + "%") : "";
+    $("#pis-ind").innerHTML = no.nivel === "u" ? pisTabEquipes(eqs) : pisTabUnidades(no, eqs);
+  }
+  $("#pis-tit-prat").textContent = `Práticas ofertadas, ${pisJanela()} – ${no.nome}`;
+  $("#pis-prat").innerHTML = pisTabPraticas(L, fora);
+  $("#pis-tit-vol").textContent = `Volume por ${no.nivel === "r" ? "GSAP" : no.nivel === "g" ? "UBS" : "equipe"}, ${pisJanela()}`;
+  $("#pis-vol").innerHTML = pisTabVolume(no);
+  $("#pis-quem").innerHTML = pisQuem(no);
+}
+
 /* ---------- Inconsistências de código e de vínculo (área dos gestores) ---------- */
 const TIPOS_INC = [
   ["sem_ine", "Produção sem equipe (sem INE)", "Quem registrou atendimento, visita, vacina ou procedimento sem equipe vinculada nos últimos 3 meses. Conferir o vínculo do profissional à equipe no CNES e a lotação escolhida ao entrar no PEC."],
@@ -1571,7 +1716,7 @@ function aplicarNaVista() {
   const v = vistaAtual, st = ST_ABA()[v];
   if (st) descerPara(st);
   if (v === "h") abrirAteSel(true); else if (v === "m") renderMapa(); else if (v === "x") renderAcesso(); else if (v === "u") renderUsuarios();
-  else if (v === "r") renderRazaoUbs(); else if (v === "p") renderPerfil(); else if (v === "i") renderIncons(); else if (v === "f") renderForca();
+  else if (v === "r") renderRazaoUbs(); else if (v === "p") renderPerfil(); else if (v === "i") renderIncons(); else if (v === "f") renderForca(); else if (v === "pis") renderPis();
   ROLAR_EQ = false;
 }
 /* as abas de perfil descem por clique (Região › GSAP › UBS): isso e a unidade escolhida andam juntas */
@@ -1774,20 +1919,20 @@ function irPara(caminho) {   // abre a equipe (ou UBS) na Visão geral: usado pe
 let vistaAtual = "h", abaAposEntrar = "";
 /* A barra de indicador, período e filtro só aparece onde tem efeito: ind = grupos, indicador e comparação de motivos; per = período; ina = vínculo não confirmado
    (só nas listas de profissionais da Visão geral); csv = lista do indicador. Perfil (menos "Tipo de atendimento, mês a mês", que usa o período) e Inconsistências não usam nenhum. */
-const CTL_VISTA = { h: ["ind", "per", "ina", "csv"], c: ["ind", "csv"], m: ["ind", "per", "csv"], x: ["per"] };
+const CTL_VISTA = { h: ["ind", "per", "ina", "csv"], c: ["ind", "csv"], m: ["ind", "per", "csv"], x: ["per"], pis: ["per"] };
 function ajustarBarra(v) {
   const usa = CTL_VISTA[v] || [];
   document.querySelectorAll("#barra-ctrl [data-ctl]").forEach(el => el.classList.toggle("fora-aba", !usa.includes(el.dataset.ctl)));
   $("#barra-ctrl").classList.toggle("vazia", !usa.length);
 }
-const VISTAS = { h: () => { if (estado.sel.g != null) abrirAteSel(true); }, c: () => renderComparar(), m: () => renderMapa(), p: () => renderPerfil(), x: () => renderAcesso(), r: () => renderRazao(), u: () => renderUsuarios(), i: () => renderIncons(), f: () => renderForca() };
+const VISTAS = { h: () => { if (estado.sel.g != null) abrirAteSel(true); }, c: () => renderComparar(), m: () => renderMapa(), p: () => renderPerfil(), x: () => renderAcesso(), r: () => renderRazao(), u: () => renderUsuarios(), i: () => renderIncons(), f: () => renderForca(), pis: () => renderPis() };
 const PERFIL = ["p", "x", "u", "r"];
 function mostrarVista(v) {
   if (v !== vistaPendente) vistaPendente = "";   // quem escolheu outra aba não é levado de volta pelo link depois de entrar
   if ((v === "i" || v === "f") && !NOM.aberto) { if (P.restrito) { abaAposEntrar = v; abrirSenha(); } return; }   // aba com cadeado: pede a senha e, entrando, cai nela
   vistaAtual = v;
   Object.keys(VISTAS).forEach(x => { $("#vista-" + x).hidden = x !== v; });
-  $("#aba-h").setAttribute("aria-selected", v === "h" || v === "c"); $("#aba-m").setAttribute("aria-selected", v === "m"); $("#aba-p").setAttribute("aria-selected", PERFIL.includes(v)); $("#aba-i").setAttribute("aria-selected", v === "i"); $("#aba-f").setAttribute("aria-selected", v === "f");
+  $("#aba-h").setAttribute("aria-selected", v === "h" || v === "c"); $("#aba-m").setAttribute("aria-selected", v === "m"); $("#aba-p").setAttribute("aria-selected", PERFIL.includes(v)); $("#aba-i").setAttribute("aria-selected", v === "i"); $("#aba-f").setAttribute("aria-selected", v === "f"); $("#aba-pis").setAttribute("aria-selected", v === "pis");
   $("#sub-perfil").hidden = !PERFIL.includes(v);
   [["sub-p", "p"], ["aba-x", "x"], ["aba-u", "u"], ["aba-r", "r"]].forEach(([id, x]) => { const b = document.getElementById(id); b.setAttribute("aria-pressed", x === v); });
   ajustarBarra(v);
@@ -1849,7 +1994,7 @@ $("#busca").addEventListener("keydown", e => { if (e.key === "Enter") { const a 
 document.addEventListener("click", e => {
   if (!e.target.closest(".busca")) $("#achados").style.display = "none";
   const b = e.target.closest("button.pess"); if (b) abrirFicha(b.dataset.pid);
-  const fb = e.target.closest("#f-corpo button.lk");   // Força de trabalho: descer um nível sem sair da aba
+  const fb = e.target.closest("#f-corpo button.lk, #vista-pis button.lk[data-c]");   // Força de trabalho e PIS: descer um nível sem sair da aba
   if (fb && fb.dataset.c) { const gi = P.gsaps.findIndex(x => x.nome === fb.dataset.c); selecionar(gi >= 0 ? { g: gi } : IDX.get(fb.dataset.c) || {}, { rolar: false }); return; }
   const pr = e.target.closest("circle.pt, #i-corpo button.lk"); if (pr && pr.dataset.c) irPara(pr.dataset.c);
   const fi = e.target.closest("#i-corpo button[data-fid]"); if (fi) abrirFicha(fi.dataset.fid);
@@ -2206,9 +2351,10 @@ function iniciar() {
   $("#sel-ind").addEventListener("change", mudar); $("#sel-per").addEventListener("change", mudar);
   $("#chk-inativos").addEventListener("change", e => document.body.classList.toggle("ocultar-inativos", !e.target.checked));
   document.body.classList.add("ocultar-inativos");
-  ["x", "r", "u", "p", "i", "f"].forEach(v => $("#aba-" + v).addEventListener("click", () => mostrarVista(v)));
+  ["x", "r", "u", "p", "i", "f", "pis"].forEach(v => $("#aba-" + v).addEventListener("click", () => mostrarVista(v)));
   $("#sub-p").addEventListener("click", () => mostrarVista("p")); $("#p-ord").addEventListener("change", renderPerfil);
   $("#f-csv").addEventListener("click", () => baixarPlanilha(`forca_de_trabalho_aps_norte_${MESES[IU]}${sufUnidade()}.xlsx`, [COLS_FT.map(c => c[0]), ...linhasForca().map(x => valoresForca(x).map(c => c == null ? "" : c))], "Força de trabalho"));
+  $("#pis-tipo").addEventListener("change", renderPis);
   $("#i-tipo").addEventListener("change", e => { is.tipo = e.target.value; renderIncons(); });
   $("#i-q").addEventListener("input", e => { is.q = e.target.value; renderIncons(); });
   $("#i-csv").addEventListener("click", () => baixarPlanilha(`inconsistencias_aps_norte_${MESES[IU]}${sufUnidade()}.xlsx`, [["Tipo", "GSAP", "UBS", "Equipe", "Profissional", "Categoria", "O que foi encontrado"], ...filtInc().map(x => [rotInc(x.tipo), x.gsap, x.ubs, x.equipe, x.nome, x.cat, x.det])]));
@@ -2328,7 +2474,7 @@ function aplicarNominal(D) {
   P.gsaps.forEach(g => g.ubs.forEach(u => u.equipes.forEach(e => { e.prof = D.prof[`${u.cnes}|${e.ine || "SEM"}`] || []; })));
   const txt = new Map(D.alertas.map(a => [a.caminho + "|" + a.tipo, a.texto]));
   P.alertas.forEach(a => { const t = txt.get(a.caminho + "|" + a.tipo); if (t) a.texto = t; });
-  NOM.aberto = true; NOM.incons = D.incons || []; NOM.ft = D.ft || {}; NOM.ivt = D.ivt || null;
+  NOM.aberto = true; NOM.incons = D.incons || []; NOM.ft = D.ft || {}; NOM.ivt = D.ivt || null; NOM.pis = D.pis || [];
   document.body.classList.add("aberto");
   $("#btn-entrar").textContent = "Sair"; $("#btn-entrar").title = "Fechar a área dos gestores neste navegador";
   $("#busca").placeholder = "Buscar nome, equipe, INE ou UBS"; $("#busca").setAttribute("aria-label", $("#busca").placeholder);

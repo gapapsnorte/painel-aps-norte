@@ -48,6 +48,11 @@ jobs:
       - name: Coletar pessoas atendidas e hiperfrequentadores (contagens por faixa, sem identificar ninguém)
         working-directory: coleta
         run: python usuarios.py
+      - name: Coletar práticas integrativas coletivas (aba PIS)
+        working-directory: coleta
+        env:
+          APS_PEPPER: ${{ secrets.APS_PEPPER }}    # o CNS do profissional é embaralhado antes de ir para o disco
+        run: python coleta_pis.py
       - name: Montar hierarquia e alertas
         working-directory: coleta
         env:

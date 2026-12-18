@@ -13,6 +13,8 @@ PESSOAS_MIN = 50000              # pessoas distintas atendidas na Região Norte 
 UBS_COM_PORTE_MIN = 30           # UBS com porte calculado (população cadastrada conhecida)
 NOME_MIN_LETRAS = 10             # nomes mais curtos (só letras) dão falso positivo na busca em texto aberto
 ENVELOPE_MIN = 1000              # tamanho mínimo do texto cifrado de site/nominal.js
+PIS_ATIV_12M_MIN = 100           # atividades coletivas de PIS da Região em 12 meses; abaixo disso a coleta veio quebrada
+PIS_EQUIPES_MIN = 130            # equipes da lotação no denominador do Indicador 003
 ITERACOES_MIN = 600000           # PBKDF2: menos que isso facilita adivinhar a senha dos gestores
 
 p = json.load(open(pathlib.Path(__file__).parent.parent / "dados" / "painel.json", encoding="utf-8"))
@@ -51,7 +53,7 @@ def _n(x): return re.sub(r"[^A-Z]", "", unicodedata.normalize("NFD", str(x or ""
 _ref = json.load(open(pathlib.Path(__file__).parent / "referencia.json", encoding="utf-8"))
 _nomes = {_n(x["nome"]) for l in _ref["lotacao"].values() for x in l if x.get("nome") and " " in x["nome"]}
 # quem registrou produção e não está na lotação (cerca de 4 em 10 nomes) também não pode aparecer
-for _f in ("atendimentos", "visitas", "vacinas", "coletivas", "procedimentos"):
+for _f in ("atendimentos", "visitas", "vacinas", "coletivas", "procedimentos") + (("pis_coletivas",) if (_raiz / "dados" / "brutos" / "pis_coletivas.json").exists() else ()):
     for _x in json.load(open(_raiz / "dados" / "brutos" / f"{_f}.json", encoding="utf-8")):
         if _x.get("nome") and " " in str(_x["nome"]): _nomes.add(_n(_x["nome"]))
         if re.fullmatch(r"\d{15}", str(_x.get("cns") or "")): falhas.append(f"CNS em claro em dados/brutos/{_f}.json (a coleta deve gravar embaralhado)"); break
@@ -71,6 +73,19 @@ if _ivt_arq.exists():
     _ivt_lista = json.load(open(_ivt_arq, encoding="utf-8"))
     if any(x["ine"] in _html_t for x in _ivt_lista): falhas.append("INE com IVT escrito em site/index.html")
     if any(f'"ivt":{x["ivt"]}' in _pj.replace(" ", "") for x in _ivt_lista): falhas.append("valor de IVT em site/painel.js")
+pis = p.get("pis")
+if not pis: falhas.append("bloco 'pis' (aba PIS) ausente: coleta/coleta_pis.py não rodou ou veio vazio")
+else:
+    _l = pis.get("linhas", [])
+    if any(len(x) != 6 or not re.fullmatch(r"\d{7}", str(x[0])) or not re.fullmatch(r"(\d{10})?", str(x[1])) or not all(isinstance(v, int) for v in x[2:]) for x in _l):
+        falhas.append("bloco 'pis' com linha fora do formato agregado [cnes, ine, prática, mês, atividades, participações]")
+    else:
+        _12 = sum(x[4] for x in _l if iu - 11 <= x[3] <= iu)
+        if _12 < PIS_ATIV_12M_MIN: falhas.append(f"PIS: poucas atividades em 12 meses ({_12})")
+        _sete = {i for i, x in enumerate(pis["procs"]) if x[2]}
+        if len(_sete) != 7: falhas.append(f"PIS: o Indicador 003 precisa de 7 modalidades, há {len(_sete)}")
+        if not any(x[2] in _sete and iu - 1 <= x[3] <= iu for x in _l): falhas.append("PIS: nenhuma das 7 modalidades nos 2 últimos meses completos")
+    if len(pis.get("eqs", [])) < PIS_EQUIPES_MIN: falhas.append(f"PIS: poucas equipes no denominador ({len(pis.get('eqs', []))})")
 tu = p.get("tipo_ubs")
 if not tu or not tu.get("cortes") or None in tu["cortes"]: falhas.append("bloco 'tipo_ubs' (cortes de porte) ausente: montar.py não calculou o porte das UBS")
 else:
